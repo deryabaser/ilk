@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veli Dijital Farkındalık Testi</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f7fa;
+            --text-color: #333;
+            --accent-color: #2ecc71;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: white;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+
+        .intro {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question p {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: #357abd;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .score-box {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .advice {
+            background: #e8f4fd;
+            padding: 15px;
+            border-left: 5px solid var(--primary-color);
+            border-radius: 5px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dijital Farkındalık Rehberi</h1>
+    <p class="intro">Değerli Velimiz, çocuğunuzun dijital dünyadaki güvenliğini ne kadar sağladığınızı ölçmek için bu kısa testi yanıtlayabilirsiniz.</p>
+
+    <form id="quizForm">
+        <div class="question">
+            <p>1. Çocuğunuzun internette vakit geçirme süreleri için belirlenmiş bir kuralınız var mı?</p>
+            <div class="options">
+                <label><input type="radio" name="q1" value="3" required> Evet, belirli saatlerimiz var.</label>
+                <label><input type="radio" name="q1" value="1"> Hayır, istediği zaman kullanıyor.</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <p>2. Çocuğunuzun girdiği siteleri veya oynadığı oyunların içeriğini kontrol ediyor musunuz?</p>
+            <div class="options">
+                <label><input type="radio" name="q2" value="3"> Düzenli olarak kontrol ederim.</label>
+                <label><input type="radio" name="q2" value="1"> Pek kontrol etmem, ona güvenirim.</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <p>3. Evdeki ortak alanlarda mı teknolojik cihaz kullanılıyor, yoksa kendi odasında tek başına mı?</p>
+            <div class="options">
+                <label><input type="radio" name="q3" value="3"> Genellikle ortak alanlarda (salon vb.) kullanır.</label>
+                <label><input type="radio" name="q3" value="1"> Odasında tek başına vakit geçirir.</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <p>4. "Siber zorbalık" veya "güvenli internet" konularında çocuğunuzla hiç konuştunuz mu?</p>
+            <div class="options">
+                <label><input type="radio" name="q4" value="3"> Evet, bu konularda bilgilendirme yaptım.</label>
+                <label><input type="radio" name="q4" value="1"> Hayır, henüz bu konuları konuşmadık.</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <p>5. Çocuğunuz dijital cihaz başındayken yemek yemesine izin veriyor musunuz?</p>
+            <div class="options">
+                <label><input type="radio" name="q5" value="1"> Evet, genelde öyle yapıyor.</label>
+                <label><input type="radio" name="q5" value="3"> Hayır, ekran başında yemek yemesini doğru bulmuyorum.</label>
+            </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="calculateScore()">Sonucu Gör</button>
+    </form>
+
+    <div id="result">
+        <div class="score-box" id="scoreDisplay"></div>
+        <div class="advice" id="adviceDisplay"></div>
+    </div>
+
+    <footer>
+        PDR Birimi - Dijital Farkındalık Çalışması
+    </footer>
+</div>
+
+<script>
+    function calculateScore() {
+        const form = document.getElementById('quizForm');
+        const formData = new FormData(form);
+        let score = 0;
+        let answeredCount = 0;
+
+        for (let value of formData.values()) {
+            score += parseInt(value);
+            answeredCount++;
+        }
+
+        if (answeredCount < 5) {
+            alert("Lütfen tüm soruları cevaplayınız.");
+            return;
+        }
+
+        const resultDiv = document.getElementById('result');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const adviceDisplay = document.getElementById('adviceDisplay');
+
+        resultDiv.style.display = 'block';
+        scoreDisplay.innerHTML = "Toplam Puanınız: " + score;
+
+        let advice = "";
+        if (score >= 13) {
+            advice = "<strong>Harika bir bilinç düzeyindesiniz!</strong> Çocuğunuzla kurduğunuz dijital sınırlar ve iletişim oldukça sağlıklı. Bu tutumunuzu sürdürmeye devam edin.";
+        } else if (score >= 9) {
+            advice = "<strong>Farkındalığınız orta düzeyde.</strong> Bazı kurallarınız olsa da, dijital dünyadaki risklere karşı biraz daha denetim ve iletişim kurmanız faydalı olabilir.";
+        } else {
+            advice = "<strong>Dikkatli olmanızda fayda var!</strong> Çocuğunuz dijital dünyada kontrolsüz kalıyor olabilir. Ekran sürelerini denetlemek ve riskler hakkında konuşmak için geç kalmış değilsiniz.";
+        }
+
+        adviceDisplay.innerHTML = "<strong>Sonuç Özeti:</strong><br>" + advice;
+        
+        // Sonuca yumuşak geçiş
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
